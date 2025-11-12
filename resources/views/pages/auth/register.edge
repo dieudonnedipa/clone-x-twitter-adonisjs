@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Créer votre compte - NovaTech X Clone</title>
+
+  <link rel="preconnect" href="https://fonts.bunny.net" />
+  <link
+    href="https://fonts.bunny.net/css?family=instrument-sans:400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [ "Instrument Sans", "sans-serif" ]
+          },
+          colors: {
+            primary: {
+              DEFAULT: "#5A45FF",
+              lighter: "#a599ff"
+            },
+            sand: {
+              1: '#fdfdfc',
+              2: '#f9f9f8',
+              3: '#f1f0ef',
+              4: '#e9e8e6',
+              5: '#e2e1de',
+              6: '#dad9d6',
+              7: '#cfceca',
+              8: '#bcbbb5',
+              9: '#8d8d86',
+              10: '#82827c',
+              11: '#63635e',
+              12: '#21201c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen w-screen font-sans bg-sand-12 text-sand-1 antialiased">
+  
+  <main class="w-full min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md space-y-6">
+      
+      <div class="text-center">
+        <h1 class="text-3xl font-bold tracking-tight text-sand-1">
+          Créer votre compte
+        </h1>
+        <p class="mt-2 text-sm text-sand-9">
+          Déjà un compte ? 
+          <a href="/login" class="font-medium text-primary hover:text-primary-lighter">
+            Connectez-vous
+          </a>
+        </p>
+      </div>
+
+      <form action="/register" method="POST" class="space-y-4">
+        {{ csrfField() }}
+        
+        <div>
+          <label for="name" class="block text-sm font-medium text-sand-7">Nom</label>
+          <div class="mt-1">
+            <input 
+              type="text" 
+              id="name" 
+              name="name" 
+              class="w-full bg-sand-11 border border-sand-8 rounded-md p-3 text-sand-1 placeholder-sand-9 focus:ring-primary focus:border-primary"
+              value="{{ old('name', '') }}"
+              required
+            >
+          </div>
+          @if(flashMessages.has('errors.name'))
+            <p class="mt-1 text-sm text-red-500">{{ flashMessages.get('errors.name') }}</p>
+          @endif
+        </div>
+
+        <div>
+          <label for="email" class="block text-sm font-medium text-sand-7">Email</label>
+          <div class="mt-1">
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              class="w-full bg-sand-11 border border-sand-8 rounded-md p-3 text-sand-1 placeholder-sand-9 focus:ring-primary focus:border-primary"
+              value="{{ old('email', '') }}"
+              required
+            >
+          </div>
+          @if(flashMessages.has('errors.email'))
+            <p class="mt-1 text-sm text-red-500">{{ flashMessages.get('errors.email') }}</p>
+          @endif
+        </div>
+
+        <div>
+          <label for="password" class="block text-sm font-medium text-sand-7">Mot de passe</label>
+          <div class="mt-1">
+            <input 
+              type="password" 
+              id="password" 
+              name="password" 
+              class="w-full bg-sand-11 border border-sand-8 rounded-md p-3 text-sand-1 placeholder-sand-9 focus:ring-primary focus:border-primary"
+              required
+            >
+          </div>
+          @if(flashMessages.has('errors.password'))
+            <p class="mt-1 text-sm text-red-500">{{ flashMessages.get('errors.password') }}</p>
+          @endif
+        </div>
+
+        <div>
+          <label for="password_confirmation" class="block text-sm font-medium text-sand-7">Confirmer le mot de passe</label>
+          <div class="mt-1">
+            <input 
+              type="password" 
+              id="password_confirmation" 
+              name="password_confirmation" 
+              class="w-full bg-sand-11 border border-sand-8 rounded-md p-3 text-sand-1 placeholder-sand-9 focus:ring-primary focus:border-primary"
+              required
+            >
+          </div>
+        </div>
+        
+        <div>
+          <button 
+            type="submit" 
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-lighter focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50"
+          >
+            S'inscrire
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+</body>
+</html>

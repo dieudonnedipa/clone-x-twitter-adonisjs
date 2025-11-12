@@ -1,0 +1,38 @@
+<div class="bg-x-border/30 rounded-2xl">
+  <h2 class="text-xl font-extrabold p-4">Qui suivre</h2>
+
+  @each(user in users)
+    <div class="p-4 border-t border-x-border flex items-center justify-between hover:bg-white/10 transition-colors duration-200">
+      
+      <div class="flex items-center space-x-3 min-w-0">
+        <a href="{{ route('profiles.show', { username: user.username }) }}" class="flex-shrink-0">
+          <img src="https://i.pravatar.cc/150?u={{ user.email }}" alt="avatar de {{ user.name }}" class="w-12 h-12 rounded-full">
+        </a>
+        <div class="min-w-0">
+          <a href="{{ route('profiles.show', { username: user.username }) }}" class="hover:underline">
+            <p class="font-bold truncate">{{ user.name }}</p>
+          </a>
+          <p class="text-x-text-secondary truncate">{{ user.atUsername }}</p>
+        </div>
+      </div>
+      
+      <div class="flex-shrink-0 pl-2">
+        @if(auth.user.id !== user.id)
+          @let(isFollowing = auth.user.following.some(followed => followed.id === user.id))
+          <button 
+            type="button"
+            class="{{ isFollowing ? 'bg-transparent border border-x-border text-x-text-primary' : 'bg-x-light text-x-dark' }} font-bold py-2 px-4 rounded-full text-sm transition-colors duration-200"
+            data-follow-button
+            data-user-id="{{ user.id }}"
+          >
+            {{ isFollowing ? 'Abonné' : 'Suivre' }}
+          </button>
+        @endif
+      </div>
+    </div>
+  @else
+    <p class="p-4 text-sm text-x-text-secondary">Aucune suggestion pour le moment.</p>
+  @endeach
+
+  <a href="#" class="block p-4 text-x-blue hover:bg-white/10 rounded-b-2xl transition-colors duration-200 text-sm">Voir plus</a>
+</div>

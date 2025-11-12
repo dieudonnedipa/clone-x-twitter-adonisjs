@@ -1,0 +1,55 @@
+<aside class="hidden lg:flex flex-col col-span-2 p-4 border-r border-x-border">
+  <div class="sticky top-0">
+    <div class="mb-4">
+      <a href="{{ route('home.user') }}" title="Accueil">
+        <svg class="w-8 h-8 text-x-text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+      </a>
+    </div>
+    
+    <nav class="text-xl flex-grow flex flex-col">
+      <div class="space-y-2">
+        <a href="{{ route('home.user') }}" class="flex items-center space-x-4 p-3 rounded-full hover:bg-white/10 transition-colors duration-200 w-fit {{ request.url() === '/home' ? 'font-bold' : '' }}">
+          <span>🏠</span>
+          <span>Accueil</span>
+        </a>
+        <a href="#" class="flex items-center space-x-4 p-3 rounded-full hover:bg-white/10 transition-colors duration-200 w-fit">
+          <span>🔍</span>
+          <span>Explorer</span>
+        </a>
+        <a href="#" class="flex items-center space-x-4 p-3 rounded-full hover:bg-white/10 transition-colors duration-200 w-fit">
+          <span>🔔</span>
+          <span>Notifications</span>
+        </a>
+        <a href="#" class="flex items-center space-x-4 p-3 rounded-full hover:bg-white/10 transition-colors duration-200 w-fit">
+          <span>✉️</span>
+          <span>Messages</span>
+        </a>
+        <a href="#" class="flex items-center space-x-4 p-3 rounded-full hover:bg-white/10 transition-colors duration-200 w-fit">
+          <span>🔖</span>
+          <span>Signets</span>
+        </a>
+        <a href="#" class="flex items-center space-x-4 p-3 rounded-full hover:bg-white/10 transition-colors duration-200 w-fit">
+          <span>🏢</span>
+          <span>Communautés</span>
+        </a>
+        <a href="#" class="flex items-center space-x-4 p-3 rounded-full hover:bg-white/10 transition-colors duration-200 w-fit">
+          <span>🤖</span>
+          <span>Grok</span>
+        </a>
+  
+        @let(profileUrl = route('profiles.show', { username: auth.user.username }))
+        <a href="{{ profileUrl }}" class="flex items-center space-x-4 p-3 rounded-full hover:bg-white/10 transition-colors duration-200 w-fit {{ request.url() === profileUrl ? 'font-bold' : '' }}">
+          <span>👤</span>
+          <span>Profil</span>
+        </a>
+      </div>
+
+      <form action="{{ route('auth.logout') }}" method="POST" class="mt-auto">
+        {{ csrfField() }}
+        <button type="submit" class="mt-6 w-full bg-x-blue hover:bg-x-blue-hover text-white font-bold py-3 px-4 rounded-full transition-colors duration-200">
+          Déconnexion
+        </button>
+      </form>
+    </nav>
+  </div>
+</aside>

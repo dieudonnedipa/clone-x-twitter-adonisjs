@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrfToken }}">
+  <title>Recherche pour "{{ query }}" / X Clone</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { 'x-blue': '#1d9bf0', 'x-blue-hover': '#1a8cd8', 'x-border': '#2f3336', 'x-dark': '#000000', 'x-light': '#ffffff', 'x-text-primary': '#e7e9ea', 'x-text-secondary': '#71767b', 'x-error': '#f91880', 'x-like': '#f91880', 'x-retweet': '#00ba7c' } } }
+    }
+  </script>
+  @vite(['resources/js/app.js'])
+</head>
+<body class="bg-x-dark text-x-text-primary antialiased">
+
+<div class="min-h-screen">
+  <div class="grid grid-cols-10 max-w-7xl mx-auto">
+
+    @component('components/sidebar')
+    @endcomponent
+
+    <main class="col-span-8 lg-col-span-5 border-r border-x-border min-h-screen">
+      <div class="p-3 border-b border-x-border sticky top-0 bg-x-dark/80 backdrop-blur-md z-10">
+        <div class="flex items-center space-x-4">
+          <a href="{{ route('home.user') }}" class="text-xl hover:bg-white/10 rounded-full p-2">←</a>
+          <div>
+            <h1 class="text-xl font-bold">Résultats de recherche</h1>
+            @if(query)
+              <p class="text-sm text-x-text-secondary">Pour "{{ query }}"</p>
+            @endif
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex border-b border-x-border font-bold">
+        <a href="#" class="flex-1 text-center p-4 hover:bg-white/10 transition-colors duration-200 border-b-2 border-x-blue">Comptes</a>
+        <a href="#" class="flex-1 text-center p-4 hover:bg-white/10 transition-colors duration-200 text-x-text-secondary">Tweets</a>
+      </div>
+
+      <div>
+        @each(user in users)
+          <div class="p-4 border-b border-x-border flex items-center justify-between hover:bg-white/5 transition-colors duration-200">
+            <div class="flex items-center space-x-4">
+              <a href="{{ route('profiles.show', { username: user.username }) }}">
+                <img src="https://i.pravatar.cc/150?u={{ user.email }}" alt="avatar" class="w-12 h-12 rounded-full">
+              </a>
+              <div>
+                <a href="{{ route('profiles.show', { username: user.username }) }}" class="hover:underline">
+                  <p class="font-bold">{{ user.name }}</p>
+                </a>
+                <p class="text-x-text-secondary">{{ user.atUsername }}</p>
+                <p class="text-sm mt-1">{{ user.bio }}</p>
+              </div>
+            </div>
+
+            <div class="flex-shrink-0">
+              @if(auth.user.id !== user.id)
+                @let(isFollowing = auth.user.following.some(followed => followed.id === user.id))
+                <button 
+                  type="button"
+                  class="{{ isFollowing ? 'bg-transparent border border-x-border text-x-text-primary' : 'bg-x-light text-x-dark' }} font-bold py-2 px-4 rounded-full w-32"
+                  data-follow-button
+                  data-user-id="{{ user.id }}"
+                >
+                  {{ isFollowing ? 'Abonné' : 'Suivre' }}
+                </button>
+              @endif
+            </div>
+          </div>
+        @else
+          <div class="p-8 text-center text-x-text-secondary">
+            <h2 class="text-lg font-bold">Aucun compte trouvé pour "{{ query }}"</h2>
+            <p>Essayez de chercher autre chose avec un autre terme.</p>
+          </div>
+        @endeach
+      </div>
+    </main>
+
+    @component('components/right_sidebar')
+    @endcomponent
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrfToken }}">
+  <title>{{ user.name }} ({{ user.atUsername }}) / X Clone</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { 'x-blue': '#1d9bf0', 'x-blue-hover': '#1a8cd8', 'x-border': '#2f3336', 'x-dark': '#000000', 'x-light': '#ffffff', 'x-text-primary': '#e7e9ea', 'x-text-secondary': '#71767b', 'x-error': '#f91880', 'x-like': '#f91880', 'x-retweet': '#00ba7c' } } }
+    }
+  </script>
+  @vite(['resources/js/app.js'])
+</head>
+<body class="bg-x-dark text-x-text-primary antialiased">
+
+  <div class="min-h-screen">
+    <div class="lg:grid lg:grid-cols-10 max-w-7xl mx-auto">
+      
+      @component('components/sidebar')
+      @endcomponent
+
+      <main class="col-span-full lg:col-span-5 border-x border-x-border min-h-screen">
+        <div class="top-0 p-3 border-b border-x-border bg-x-dark/80 backdrop-blur-md z-10 flex items-center space-x-4">
+          <a href="{{ route('home.user') }}" class="text-xl hover:bg-white/10 rounded-full p-2 leading-none">←</a>
+          <div>
+            <h2 class="text-xl font-bold flex items-center space-x-2">
+              <span>{{ user.name }}</span>
+              @if(user.isPrivate)
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z"></path></svg>
+              @endif
+            </h2>
+            @if(canSeeProfile)
+              <p class="text-sm text-x-text-secondary">{{ user.tweets ? user.tweets.length : 0 }} Tweets</p>
+            @endif
+          </div>
+        </div>
+
+        <div>
+          <div class="h-40 sm:h-52 bg-x-text-secondary"></div>
+          <div class="p-4 relative">
+            <div class="flex justify-between items-start">
+              <img src="https://i.pravatar.cc/150?u={{ user.email }}" alt="avatar" class="w-24 h-24 sm:w-32 lg:w-36 sm:h-32 lg:h-36 rounded-full absolute -top-12 sm:-top-16 lg:-top-20 border-2 sm:border-4 border-x-dark">
+              
+              <div class="pt-2 ml-auto">
+                @if(auth.user.id === user.id)
+                  <div class="flex items-center space-x-2">
+                    <a href="{{ route('follow_requests.index') }}" class="border border-x-border text-x-text-primary font-bold py-1.5 px-3 sm:py-2 sm:px-4 rounded-full hover:bg-white/10 text-sm sm:text-base">
+                      Demandes
+                    </a>
+                    <a href="{{ route('settings.profile') }}" class="border border-x-border text-x-text-primary font-bold py-1.5 px-3 sm:py-2 sm:px-4 rounded-full hover:bg-white/10 text-sm sm:text-base">
+                      Modifier le profil
+                    </a>
+                  </div>
+                @else
+                  <div class="flex items-center space-x-2">
+                    <form action="{{ route('blocks.handle', { id: user.id }) }}" method="POST">
+                      {{ csrfField() }}
+                      <button 
+                        type="submit"
+                        class="border font-bold py-1.5 px-3 sm:py-2 sm:px-4 rounded-full text-sm sm:text-base {{ isBlocked ? 'border-x-error text-x-error hover:bg-x-error/10' : 'border-x-border text-x-text-primary hover:bg-white/10' }}"
+                        title="{{ isBlocked ? 'Débloquer cet utilisateur' : 'Bloquer cet utilisateur' }}"
+                      >
+                        {{ isBlocked ? 'Débloquer' : 'Bloquer' }}
+                      </button>
+                    </form>
+                    @if(!isBlocked)
+                      <form action="{{ route('follows.handle', { id: user.id }) }}" method="POST">
+                        {{ csrfField() }}
+                        <button 
+                          type="submit"
+                          class="font-bold py-1.5 px-3 sm:py-2 sm:px-4 rounded-full text-sm sm:text-base min-w-[100px]
+                            {{ isFollowing || isPending ? 'bg-transparent border border-x-border text-x-text-primary' : 'bg-x-light text-x-dark' }}
+                          "
+                        >
+                          @if(isFollowing)
+                            Abonné
+                          @elseif(isPending)
+                            En attente
+                          @else
+                            Suivre
+                          @endif
+                        </button>
+                      </form>
+                    @endif
+                  </div>
+                @endif
+              </div>
+            </div>
+
+            <div class="pt-12 sm:pt-16">
+              <h2 class="text-lg sm:text-xl font-bold">{{ user.name }}</h2>
+              <p class="text-x-text-secondary">{{ user.atUsername }}</p>
+              
+              @if(isBlocked)
+                <div class="mt-4 p-4 bg-x-border rounded-lg text-x-text-secondary">
+                  <p class="font-bold">Vous avez bloqué {{ user.atUsername }}.</p>
+                </div>
+              @elseif(!canSeeProfile)
+                <div class="mt-4 p-4 bg-x-border rounded-lg text-x-text-secondary">
+                  <p class="font-bold">Ce compte est privé</p>
+                  <p class="text-sm">Suivez ce compte pour voir ses tweets et son profil complet.</p>
+                </div>
+              @else
+                <p class="mt-4 break-words">{{ user.bio || 'Aucune biographie.' }}</p>
+              @endif
+
+              <div class="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-sm text-x-text-secondary">
+                @if(canSeeProfile)
+                  <a href="{{ route('profiles.following', { username: user.username }) }}" class="hover:underline"><span class="font-bold text-x-text-primary">{{ user.$extras.following_count }}</span> Abonnements</a>
+                  <a href="{{ route('profiles.followers', { username: user.username }) }}" class="hover:underline"><span class="font-bold text-x-text-primary">{{ user.$extras.followers_count }}</span> Abonnés</a>
+                @else
+                  <span><span class="font-bold text-x-text-primary">{{ user.$extras.following_count }}</span> Abonnements</span>
+                  <span><span class="font-bold text-x-text-primary">{{ user.$extras.followers_count }}</span> Abonnés</span>
+                @endif
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-b border-x-border text-center font-bold">
+            <a href="#" class="inline-block p-4 border-b-4 border-x-blue text-x-text-primary">Tweets</a>
+        </div>
+
+        <div class="pb-16">
+          @if(isBlocked)
+            <div class="p-8 text-center text-x-text-secondary">
+              <p class="text-lg font-bold">Les tweets de cet utilisateur sont masqués.</p>
+            </div>
+          @elseif(!canSeeProfile)
+            <div class="p-8 text-center text-x-text-secondary">
+              <p class="text-lg font-bold">Ce compte est privé.</p>
+            </div>
+          @elseif(user.tweets && user.tweets.length > 0)
+            @each(tweet in user.tweets)
+              @let(isRetweet = !!tweet.originalTweetId && tweet.originalTweet)
+              @let(displayTweet = isRetweet ? tweet.originalTweet : tweet)
+              @let(actionUser = isRetweet ? tweet.user : null)
+
+              <div class="border-b border-x-border hover:bg-white/5 transition-colors duration-200">
+                
+                @if(isRetweet && actionUser)
+                  <div class="text-sm text-x-text-secondary font-bold pt-2 px-16 flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.77 15.67c-.292-.293-.767-.293-1.06 0l-2.22 2.22V7.65c0-2.068-1.683-3.75-3.75-3.75h-5.85c-.414 0-.75.336-.75.75s.336.75.75.75h5.85c1.24 0 2.25 1.01 2.25 2.25v10.24l-2.22-2.22c-.293-.293-.768-.293-1.06 0s-.294.768 0 1.06l3.5 3.5c.145.147.337.22.53.22s.383-.072.53-.22l3.5-3.5c.294-.292.294-.767 0-1.06zm-10.66 3.28H7.26c-1.24 0-2.25-1.01-2.25-2.25V6.46l2.22 2.22c.148.147.34.22.532.22s.384-.073.53-.22c.293-.293.293-.768 0-1.06l-3.5-3.5c-.293-.294-.768-.294-1.06 0l-3.5 3.5c-.294-.292-.294.767 0 1.06.146.147.338.22.53.22s.385-.073.532-.22l2.22-2.22V16.7c0 2.068 1.683 3.75 3.75 3.75h5.85c.414 0 .75-.336-.75-.75s-.336-.75-.75-.75z"></path></svg>
+                    <a href="{{ route('profiles.show', { username: actionUser.username }) }}" class="hover:underline z-10 relative">{{ actionUser.name }} a retweeté</a>
+                  </div>
+                @endif
+                
+                <div class="relative p-4 flex space-x-4 {{ isRetweet ? 'pt-2' : '' }}">
+                  <a href="{{ route('tweets.show', { id: displayTweet.id }) }}" class="absolute inset-0 z-0"></a>
+                  <div class="flex-shrink-0 z-10 relative">
+                    <a href="{{ route('profiles.show', { username: displayTweet.user.username }) }}">
+                      <img src="https://i.pravatar.cc/150?u={{ displayTweet.user.email }}" alt="avatar" class="w-12 h-12 rounded-full">
+                    </a>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-sm">
+                      <div class="flex items-center space-x-2 min-w-0">
+                        <a href="{{ route('profiles.show', { username: displayTweet.user.username }) }}" class="flex items-center space-x-2 z-10 relative">
+                          <span class="font-bold truncate hover:underline">{{ displayTweet.user.name }}</span>
+                          <span class="text-x-text-secondary truncate">{{ displayTweet.user.atUsername }}</span>
+                        </a>
+                        <span class="text-x-text-secondary">·</span>
+                        <span class="text-x-text-secondary flex-shrink-0">{{ displayTweet.createdAt.toRelative() }}</span>
+                      </div>
+
+                      @if(displayTweet.userId === auth.user.id && !isRetweet)
+                        <form action="{{ route('tweets.destroy', { id: displayTweet.id }) }}" method="POST" class="z-10 relative">
+                          {{ csrfField() }}
+                          <button type="submit" class="text-2xl text-x-text-secondary hover:text-x-error font-bold leading-none rounded-full w-8 h-8 flex items-center justify-center hover:bg-x-error/10">&times;</button>
+                        </form>
+                      @endif
+                    </div>
+                    
+                    @if(displayTweet.parentTweet && displayTweet.parentTweet.user)
+                      <p class="mt-1 text-sm text-x-text-secondary">
+                        En réponse à 
+                        <a href="{{ route('profiles.show', { username: displayTweet.parentTweet.user.username }) }}" class="text-x-blue hover:underline z-10 relative">
+                          {{ displayTweet.parentTweet.user.atUsername }}
+                        </a>
+                      </p>
+                    @endif
+
+                    <p class="mt-1 text-base break-words">{{ displayTweet.content }}</p>
+                    
+                    @if(displayTweet.mediaUrl)
+                      <div class="mt-3">
+                        <a href="{{ displayTweet.mediaUrl }}" target="_blank" class="block z-10 relative">
+                          <img src="{{ displayTweet.mediaUrl }}" alt="Média du tweet" class="w-full object-cover rounded-2xl border border-x-border max-h-96">
+                        </a>
+                      </div>
+                    @endif
+
+                    <div class="relative z-10 flex items-center justify-between mt-4 text-x-text-secondary w-full max-w-xs">
+                      <a href="{{ route('tweets.show', { id: displayTweet.id }) }}" class="flex items-center space-x-2 hover:text-x-blue cursor-pointer">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M14.046 2.242l-4.148-.01h-.002c-4.374 0-7.8 3.427-7.8 7.802 0 4.098 3.186 7.206 7.465 7.37v3.828c0 .108.044.286.12.403.142.225.384.347.632.347.138 0 .277-.038.402-.118.264-.168 6.473-4.14 8.089-5.486.903-.755 1.411-1.87 1.411-3.059v-.016c0-4.374-3.427-7.8-7.802-7.8z"></path></svg>
+                        <span>{{ displayTweet.$extras.replies_count || 0 }}</span>
+                      </a>
+                      <form action="{{ route('retweets.handle', { id: displayTweet.id }) }}" method="POST">
+                        {{ csrfField() }}
+                        <button type="submit" class="flex items-center space-x-2 hover:text-x-retweet">
+                          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.77 15.67c-.292-.293-.767-.293-1.06 0l-2.22 2.22V7.65c0-2.068-1.683-3.75-3.75-3.75h-5.85c-.414 0-.75.336-.75.75s.336.75.75.75h5.85c1.24 0 2.25 1.01 2.25 2.25v10.24l-2.22-2.22c-.293-.293-.768-.293-1.06 0s-.294.768 0 1.06l3.5 3.5c.145.147.337.22.53.22s.383-.072.53-.22l3.5-3.5c.294-.292.294-.767 0-1.06zm-10.66 3.28H7.26c-1.24 0-2.25-1.01-2.25-2.25V6.46l2.22 2.22c.148.147.34.22.532.22s.384-.073.53-.22c.293-.293.293-.768 0-1.06l-3.5-3.5c-.293-.294-.768-.294-1.06 0l-3.5 3.5c-.294-.292-.294.767 0 1.06.146.147.338.22.53.22s.385-.073.532-.22l2.22-2.22V16.7c0 2.068 1.683 3.75 3.75 3.75h5.85c.414 0 .75-.336-.75-.75s-.336-.75-.75-.75z"></path></svg>
+                          <span>{{ displayTweet.$extras.retweets_count || 0 }}</span>
+                        </button>
+                      </form>
+                      @let(isLiked = displayTweet.likedBy.some(liker => liker.id === auth.user.id))
+                      <div class="like-button flex items-center space-x-2 cursor-pointer z-10 relative {{ isLiked ? 'text-x-like' : 'hover:text-x-like' }}" data-like-button data-tweet-id="{{ displayTweet.id }}">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                          @if(isLiked)
+                            <path d="M12 21.638h-.014C9.403 21.59 1.95 14.856 1.95 8.478c0-3.064 2.29-5.754 5.403-5.754 2.29 0 3.83 1.58 4.646 2.73.814-1.148 2.354-2.73 4.645-2.73 2.88 0 5.404 2.69 5.404 5.755 0 6.376-7.454 13.11-10.037 13.157H12z"></path>
+                          @else
+                            <path d="M12 21.638h-.014C9.403 21.59 1.95 14.856 1.95 8.478c0-3.064 2.29-5.754 5.403-5.754 2.29 0 3.83 1.58 4.646 2.73.814-1.148 2.354-2.73 4.645-2.73 2.88 0 5.404 2.69 5.404 5.755 0 6.376-7.454 13.11-10.037 13.157H12zM7.354 4.225c-2.08 0-3.903 1.988-3.903 4.255 0 5.74 6.036 11.52 8.55 11.52.176 0 .33-.03.465-.05.186-.03.362-.09.53-.17.17-.08.33-.18.48-.3.15-.12.28-.25.4-.4.12-.15.22-.3.3-.47.08-.17.14-.35.17-.53.03-.13.05-.28.05-.45 0-5.74-6.035-11.52-8.55-11.52-1.56 0-2.533.8-3.2 1.6-.2.23-.44.45-.7.63-.26.18-.55.32-.87.42-.32.1-.66.15-1.02-.15z"></path>
+                          @endif
+                        </svg>
+                        <span data-like-count>{{ displayTweet.likedBy.length }}</span>
+                      </div>
+                      <div class="flex items-center space-x-2 hover:text-x-blue cursor-pointer z-10 relative">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.59l5.7 5.7-1.41 1.42L13 6.41V16h-2V6.41l-3.3 3.3-1.41-1.42L12 2.59zM21 15l-.02 3.51c0 1.38-1.12 2.49-2.5 2.49H5.5C4.11 21 3 19.88 3 18.5V15h2v3.5c0 .28.22.5.5.5h12.98c.28 0 .5-.22.5-.5L19 15h2z"></path></svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            @endeach
+          @else
+            <div class="p-8 text-center text-x-text-secondary">
+                <p class="text-lg font-bold">Cet utilisateur n'a pas encore tweeté.</p>
+            </div>
+          @endif
+        </div>
+      </main>
+
+      @component('components/right_sidebar')
+      @endcomponent
+    </div>
+  </div>
+
+  @!component('components/bottom_nav')
+
+</body>
+</html>

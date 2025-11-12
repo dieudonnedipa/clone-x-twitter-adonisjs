@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrfToken }}">
+  <title>Tweet de {{ tweet.user.name }} / X Clone</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { 'x-blue': '#1d9bf0', 'x-blue-hover': '#1a8cd8', 'x-border': '#2f3336', 'x-dark': '#000000', 'x-light': '#ffffff', 'x-text-primary': '#e7e9ea', 'x-text-secondary': '#71767b', 'x-error': '#f91880', 'x-like': '#f91880', 'x-retweet': '#00ba7c' } } } }
+  </script>
+  @vite(['resources/js/app.js'])
+</head>
+<body class="bg-x-dark text-x-text-primary antialiased">
+<div class="min-h-screen">
+<div class="grid grid-cols-10 max-w-7xl mx-auto">
+  @component('components/sidebar')
+  @endcomponent
+
+  <main class="col-span-8 lg:col-span-5 border-r border-x-border min-h-screen">
+    <div class="p-3 border-b border-x-border sticky top-0 bg-x-dark/80 backdrop-blur-md z-10">
+      <div class="flex items-center space-x-4">
+        <a href="javascript:history.back()" class="text-xl hover:bg-white/10 rounded-full p-2">←</a>
+        <h1 class="text-xl font-bold">Tweet</h1>
+      </div>
+    </div>
+
+    @if(tweet.parentTweet && tweet.parentTweet.user)
+      <div class="relative">
+        <a href="{{ route('tweets.show', { id: tweet.parentTweet.id }) }}" class="absolute inset-0 z-0 opacity-70 hover:opacity-100 transition-opacity"></a>
+        <div class="p-4 border-b border-x-border relative z-10 pointer-events-none">
+          <div class="flex space-x-4">
+            <div class="flex-shrink-0 flex flex-col items-center">
+              <a href="{{ route('profiles.show', { username: tweet.parentTweet.user.username }) }}" class="pointer-events-auto">
+                <img src="https://i.pravatar.cc/150?u={{ tweet.parentTweet.user.email }}" alt="avatar" class="w-12 h-12 rounded-full">
+              </a>
+              <div class="w-0.5 bg-x-border h-full mt-2"></div>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center space-x-2 text-sm">
+                <a href="{{ route('profiles.show', { username: tweet.parentTweet.user.username }) }}" class="font-bold hover:underline pointer-events-auto">{{ tweet.parentTweet.user.name }}</a>
+                <span class="text-x-text-secondary">{{ tweet.parentTweet.user.atUsername }}</span>
+                <span class="text-x-text-secondary">· {{ tweet.parentTweet.createdAt.toRelative() }}</span>
+              </div>
+              <p class="mt-1">{{ tweet.parentTweet.content }}</p>
+              @if(tweet.parentTweet.mediaUrl)
+                <div class="mt-3">
+                  <img src="{{ tweet.parentTweet.mediaUrl }}" alt="Média" class="w-full object-cover rounded-2xl border border-x-border">
+                </div>
+              @endif
+            </div>
+          </div>
+        </div>
+      </div>
+    @endif
+
+    <div class="p-4 border-b border-x-border">
+      <div class="flex items-center space-x-4 mb-4">
+        <a href="{{ route('profiles.show', { username: tweet.user.username }) }}">
+          <img src="https://i.pravatar.cc/150?u={{ tweet.user.email }}" alt="avatar" class="w-12 h-12 rounded-full">
+        </a>
+        <div>
+          <a href="{{ route('profiles.show', { username: tweet.user.username }) }}" class="font-bold hover:underline">{{ tweet.user.name }}</a>
+          <p class="text-x-text-secondary">{{ tweet.user.atUsername }}</p>
+        </div>
+      </div>
+
+      @if(tweet.parentTweet && tweet.parentTweet.user)
+        <p class="mb-4 text-x-text-secondary">
+          En réponse à 
+          <a href="{{ route('profiles.show', { username: tweet.parentTweet.user.username }) }}" class="text-x-blue hover:underline">
+            {{ tweet.parentTweet.user.atUsername }}
+          </a>
+        </p>
+      @endif
+
+      <p class="text-2xl my-4">{{ tweet.content }}</p>
+
+      @if(tweet.mediaUrl)
+        <div class="my-4">
+          <img src="{{ tweet.mediaUrl }}" alt="Média du tweet" class="w-full object-cover rounded-2xl border border-x-border">
+        </div>
+      @endif
+
+      <p class="text-sm text-x-text-secondary border-b border-x-border pb-4">{{ tweet.createdAt.toFormat('HH:mm · dd LLL yyyy') }}</p>
+
+      <div class="flex items-center space-x-8 mt-4 text-x-text-secondary">
+      </div>
+    </div>
+
+    <div class="p-4 border-b border-x-border">
+      <form action="{{ route('tweets.reply', { id: tweet.id }) }}" method="POST" class="flex items-start space-x-4">
+        {{ csrfField() }}
+        <img src="https://i.pravatar.cc/150?u={{ auth.user.email }}" alt="avatar" class="w-12 h-12 rounded-full">
+        <div class="flex-1">
+          <textarea name="content" placeholder="Postez votre réponse" class="w-full bg-transparent placeholder-x-text-secondary outline-none" rows="2"></textarea>
+          <div class="text-right mt-2">
+            <button type="submit" class="bg-x-blue hover:bg-x-blue-hover text-white font-bold py-2 px-6 rounded-full">Répondre</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      @each(reply in tweet.replies)
+        <div class="p-4 border-b border-x-border flex space-x-4 hover:bg-white/5 transition-colors duration-200">
+          <a href="{{ route('profiles.show', { username: reply.user.username }) }}" class="flex-shrink-0">
+            <img src="https://i.pravatar.cc/150?u={{ reply.user.email }}" alt="avatar" class="w-12 h-12 rounded-full">
+          </a>
+          <div class="flex-1">
+            <div class="flex items-center space-x-2 text-sm">
+              <a href="{{ route('profiles.show', { username: reply.user.username }) }}" class="font-bold hover:underline">{{ reply.user.name }}</a>
+              <span class="text-x-text-secondary">{{ reply.user.atUsername }}</span>
+              <span class="text-x-text-secondary">· {{ reply.createdAt.toRelative() }}</span>
+            </div>
+            <a href="{{ route('tweets.show', { id: reply.id }) }}" class="block">
+              <p class="mt-1">{{ reply.content }}</p>
+              @if(reply.mediaUrl)
+                <div class="mt-3">
+                  <img src="{{ reply.mediaUrl }}" alt="Média de la réponse" class="w-full object-cover rounded-2xl border border-x-border">
+                </div>
+              @endif
+            </a>
+          </div>
+        </div>
+      @endeach
+    </div>
+  </main>
+  
+  @component('components/right_sidebar')
+  @endcomponent
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ça se passe maintenant - NovaTech X Clone</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'x-blue': '#1d9bf0',
+            'x-blue-hover': '#1a8cd8',
+            'x-border': '#2f3336',
+            'x-dark': '#000000',
+            'x-light': '#ffffff',
+            'x-text-primary': '#e7e9ea',
+            'x-text-secondary': '#71767b',
+            'x-error': '#f91880'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-x-dark text-x-text-primary antialiased">
+
+  <main class="flex flex-col lg:flex-row min-h-screen">
+    
+    <div class="flex flex-1 items-center justify-center p-6 md:p-8">
+      <svg class="w-24 h-24 lg:w-80 lg:h-80 text-x-text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+    </div>
+
+    <div class="flex flex-1 items-center justify-center lg:justify-start p-6 md:p-8">
+      <div class="w-full max-w-md">
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-8">Ça se passe maintenant</h1>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6">Rejoignez X aujourd'hui.</h2>
+        
+        <div class="space-y-4">
+          <button id="open-register-modal-btn" class="w-full bg-x-blue hover:bg-x-blue-hover text-x-light font-bold py-3 px-4 rounded-full transition duration-200">Créer un compte</button>
+          
+          <h3 class="text-lg font-bold pt-6">Vous avez déjà un compte ?</h3>
+          <button id="open-login-modal-btn" class="w-full bg-transparent border border-x-border hover:bg-x-blue/10 text-x-blue font-bold py-3 px-4 rounded-full transition duration-200">Se connecter</button>
+          <a href="{{ route('password.request') }}" class="inline-block mt-2 text-sm text-x-blue hover:underline">Mot de passe oublié ?</a>
+          
+          <p class="text-xs text-x-text-secondary pt-6">
+            En vous inscrivant, vous acceptez les Conditions de Service et la Politique de Confidentialité, incluant l'Utilisation de Cookies.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="register-modal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50 opacity-0 invisible pointer-events-none transition-opacity duration-300">
+    <div class="bg-x-dark rounded-2xl w-full max-w-lg mx-4">
+      <div class="p-4 relative">
+        <button class="absolute top-4 left-4 text-xl text-x-text-primary" data-close-modal="register-modal" type="button">&times;</button>
+        <div class="text-center">
+            <svg class="w-8 h-8 mx-auto text-x-text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+        </div>
+      </div>
+      <div class="p-8">
+        <h2 class="text-3xl font-bold mb-6">Créer votre compte</h2>
+        <form action="/register" method="POST" class="space-y-4">
+          {{ csrfField() }}
+          <div>
+            <label for="name" class="block text-sm font-medium text-x-text-secondary">Nom</label>
+            <input type="text" id="name" name="name" class="mt-1 block w-full bg-transparent border border-x-border rounded-md p-3 text-x-text-primary focus:ring-x-blue focus:border-x-blue" value="{{ old('name', '') }}" required>
+            @if(flashMessages.has('errors.name'))
+              <p class="mt-1 text-sm text-x-error">{{ flashMessages.get('errors.name') }}</p>
+            @end
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-x-text-secondary">Email</label>
+            <input type="email" id="email" name="email" class="mt-1 block w-full bg-transparent border border-x-border rounded-md p-3 text-x-text-primary focus:ring-x-blue focus:border-x-blue" value="{{ old('email', '') }}" required>
+            @if(flashMessages.has('errors.email'))
+              <p class="mt-1 text-sm text-x-error">{{ flashMessages.get('errors.email') }}</p>
+            @end
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-medium text-x-text-secondary">Mot de passe</label>
+            <input type="password" id="password" name="password" class="mt-1 block w-full bg-transparent border border-x-border rounded-md p-3 text-x-text-primary focus:ring-x-blue focus:border-x-blue" required>
+            @if(flashMessages.has('errors.password'))
+              <p class="mt-1 text-sm text-x-error">{{ flashMessages.get('errors.password') }}</p>
+            @end
+          </div>
+          <div>
+            <label for="password_confirmation" class="block text-sm font-medium text-x-text-secondary">Confirmer le mot de passe</label>
+            <input type="password" id="password_confirmation" name="password_confirmation" class="mt-1 block w-full bg-transparent border border-x-border rounded-md p-3 text-x-text-primary focus:ring-x-blue focus:border-x-blue" required>
+          </div>
+          <button type="submit" class="w-full bg-x-light hover:bg-gray-200 text-x-dark font-bold py-3 px-4 rounded-full transition duration-200">S'inscrire</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="login-modal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50 opacity-0 invisible pointer-events-none transition-opacity duration-300">
+     <div class="bg-x-dark rounded-2xl w-full max-w-lg mx-4">
+      <div class="p-4 relative">
+        <button class="absolute top-4 left-4 text-xl text-x-text-primary" data-close-modal="login-modal" type="button">&times;</button>
+        <div class="text-center">
+            <svg class="w-8 h-8 mx-auto text-x-text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+        </div>
+      </div>
+      <div class="p-8">
+        <h2 class="text-3xl font-bold mb-6">Connectez-vous à X</h2>
+        <form action="/login" method="POST" class="space-y-4">
+          {{ csrfField() }}
+          @if(flashMessages.has('error'))
+            <p class="text-sm text-x-error">{{ flashMessages.get('error') }}</p>
+          @end
+          <div>
+            <label for="login_email" class="block text-sm font-medium text-x-text-secondary">Email</label>
+            <input type="email" id="login_email" name="email" class="mt-1 block w-full bg-transparent border border-x-border rounded-md p-3 text-x-text-primary focus:ring-x-blue focus:border-x-blue" value="{{ old('email', '') }}" required>
+            @if(flashMessages.has('errors.email'))
+              <p class="mt-1 text-sm text-x-error">{{ flashMessages.get('errors.email') }}</p>
+            @end
+          </div>
+          <div>
+            <label for="login_password" class="block text-sm font-medium text-x-text-secondary">Mot de passe</label>
+            <input type="password" id="login_password" name="password" class="mt-1 block w-full bg-transparent border border-x-border rounded-md p-3 text-x-text-primary focus:ring-x-blue focus:border-x-blue" required>
+          </div>
+          <button type="submit" class="w-full bg-x-light hover:bg-gray-200 text-x-dark font-bold py-3 px-4 rounded-full transition duration-200">Se connecter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toggleModal = (modalId, show) => {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          if (show) {
+            modal.classList.remove('invisible', 'pointer-events-none', 'opacity-0');
+            modal.classList.add('opacity-100');
+          } else {
+            modal.classList.remove('opacity-100');
+            modal.classList.add('invisible', 'pointer-events-none', 'opacity-0');
+          }
+        }
+      };
+
+      document.getElementById('open-register-modal-btn')?.addEventListener('click', () => toggleModal('register-modal', true));
+      document.getElementById('open-login-modal-btn')?.addEventListener('click', () => toggleModal('login-modal', true));
+      
+      document.querySelectorAll('[data-close-modal]').forEach(button => {
+        button.addEventListener('click', () => toggleModal(button.dataset.closeModal, false));
+      });
+
+      @if(flashMessages.has('error_in_form'))
+        const formWithError = '{{ flashMessages.get('error_in_form') }}';
+        if (formWithError === 'register') {
+          toggleModal('register-modal', true);
+        } else if (formWithError === 'login') {
+          toggleModal('login-modal', true);
+        }
+      @end
+
+      @if(flashMessages.has('open_modal'))
+        if ('{{ flashMessages.get('open_modal') }}' === 'login') {
+          toggleModal('login-modal', true);
+        }
+      @end
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+</head>
+<body class="bg-x-dark text-x-text-primary antialiased">
+  <div class="min-h-screen">
+    <div class="grid grid-cols-10 max-w-7xl mx-auto">
+      @component('components/sidebar')
+      @endcomponent
+
+      <main class="col-span-8 lg:col-span-5 border-r border-x-border min-h-screen">
+        <div class="p-4 border-b border-x-border">
+          <h1 class="text-xl font-bold">Demandes d'abonnement</h1>
+        </div>
+
+        @if(requests.length > 0)
+          @each(requestUser in requests)
+            <div class="p-4 border-b border-x-border flex items-center justify-between">
+              <div>
+                <a href="{{ route('profiles.show', { username: requestUser.username }) }}">
+                  <p class="font-bold">{{ requestUser.name }}</p>
+                  <p class="text-sm text-x-text-secondary">{{ requestUser.atUsername }}</p>
+                </a>
+              </div>
+              <div class="flex space-x-2">
+                <form action="{{ route('follow_requests.refuse', { userId: requestUser.id }) }}" method="POST">
+                  {{ csrfField() }}
+                  <button type="submit" class="border border-x-border font-bold py-1 px-4 rounded-full hover:bg-white/10">Refuser</button>
+                </form>
+                <form action="{{ route('follow_requests.accept', { userId: requestUser.id }) }}" method="POST">
+                  {{ csrfField() }}
+                  <button type="submit" class="bg-x-light text-x-dark font-bold py-1 px-4 rounded-full">Accepter</button>
+                </form>
+              </div>
+            </div>
+          @end
+        @else
+          <p class="p-4 text-x-text-secondary">Vous n'avez aucune demande d'abonnement en attente.</p>
+        @endif
+      </main>
+
+      @component('components/right_sidebar')
+      @endcomponent
+    </div>
+  </div>
+</body>
+</html>
