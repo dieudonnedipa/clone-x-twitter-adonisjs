@@ -71,7 +71,7 @@
 | **Frontend** | [EdgeJS](https://edgejs.dev/) + [Tailwind CSS](https://tailwindcss.com/) |
 | **Base de données** | PostgreSQL |
 | **Validation** | VineJS |
-| **Mails (dev)** | Mailtrap |
+| **Mails (dev)** | Google |
 | **IA** | API Gemini (Google AI) |
 | **Build Tool** | Vite |
 
@@ -118,9 +118,9 @@ DB_USER=...
 DB_PASSWORD=...
 DB_DATABASE=...
 
-# Serveur SMTP (Mailtrap recommandé)
-SMTP_HOST=smtp.mailtrap.io
-SMTP_PORT=2525
+# Serveur SMTP (Google)
+SMTP_HOST=smtp.google.com
+SMTP_PORT=587
 SMTP_USERNAME=...
 SMTP_PASSWORD=...
 
@@ -141,7 +141,7 @@ npm run dev
 
 🧪 Utilisation
 
-Créez un compte via la page d’inscription (vérifiez votre email avec Mailtrap).
+Créez un compte via la page d’inscription (vérifiez votre email avec Google).
 
 Connectez-vous et commencez à tweeter 💬
 
